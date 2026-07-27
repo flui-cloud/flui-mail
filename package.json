@@ -1,0 +1,26 @@
+{
+  "name": "flui-mail",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deliverable transactional email over providers you already pay for — no mail server.",
+  "license": "Apache-2.0",
+  "author": "Dawit (https://github.com/flui-cloud)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flui-cloud/flui-mail.git"
+  },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r exec tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  },
+  "packageManager": "pnpm@9.15.0"
+}

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" width="1240" height="720" role="img" aria-label="flui-mail control plane: an application has stopped delivering because its SPF record fails">
+<rect x="0" y="0" width="1240" height="720" rx="14" fill="#0d0d0d"/>
+<line x1="184" y1="0" x2="184" y2="720" stroke="#ffffff" stroke-width="1" stroke-opacity="0.1"/>
+<g transform="translate(24,26)">
+  <rect x="0" y="2" width="22" height="16" rx="3" fill="#3987e5"/>
+  <path d="M0.5,4.5 L11,12.5 L21.5,4.5" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="42" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="13.5" fill="#ffffff" font-weight="600">flui-mail</text>
+<rect x="14" y="92" width="156" height="28" rx="6" fill="#ffffff" fill-opacity="0.07"/>
+<g fill="#ffffff" fill-opacity="1"><rect x="24" y="101" width="4.5" height="4.5" rx="1"/><rect x="30" y="101" width="4.5" height="4.5" rx="1"/><rect x="24" y="107" width="4.5" height="4.5" rx="1"/><rect x="30" y="107" width="4.5" height="4.5" rx="1"/></g>
+<text x="48" y="110" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600" fill-opacity="1">Overview</text>
+<g stroke="#c3c2b7" stroke-opacity="0.75" stroke-width="1.6" stroke-linecap="round"><line x1="24" y1="134" x2="35" y2="134"/><line x1="24" y1="138" x2="31" y2="138"/><line x1="24" y1="142" x2="34" y2="142"/></g>
+<text x="48" y="142" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#c3c2b7" font-weight="400" fill-opacity="0.9">Activity</text>
+<g fill="none" stroke="#c3c2b7" stroke-opacity="0.75" stroke-width="1.4"><circle cx="29.5" cy="170" r="5.5"/><line x1="24" y1="170" x2="35" y2="170"/><ellipse cx="29.5" cy="170" rx="2.6" ry="5.5"/></g>
+<text x="48" y="174" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#c3c2b7" font-weight="400" fill-opacity="0.9">Domains</text>
+<path d="M29.5,196.5 L35.5,207 L23.5,207 Z" fill="none" stroke="#c3c2b7" stroke-opacity="0.75" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="48" y="206" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#c3c2b7" font-weight="400" fill-opacity="0.9">To fix</text>
+<rect x="140" y="194" width="20" height="16" rx="8" fill="#fab219" fill-opacity="0.16"/>
+<text x="150" y="206" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10" fill="#fab219" font-weight="600" text-anchor="middle">2</text>
+<g fill="none" stroke="#c3c2b7" stroke-opacity="0.75" stroke-width="1.4"><circle cx="29.5" cy="234" r="5.5"/><line x1="25.6" y1="237.9" x2="33.4" y2="230.1"/></g>
+<text x="48" y="238" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#c3c2b7" font-weight="400" fill-opacity="0.9">Suppressions</text>
+<line x1="184" y1="64" x2="1240" y2="64" stroke="#ffffff" stroke-width="1" stroke-opacity="0.1"/>
+<text x="208" y="40" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="15" fill="#ffffff" font-weight="600">Overview</text>
+<rect x="822" y="20" width="104" height="24" rx="6" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="874" y="36" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#c3c2b7" text-anchor="middle">Last 14 days</text>
+<rect x="938" y="20" width="130" height="24" rx="6" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.1"/>
+<circle cx="951" cy="32" r="3.5" fill="#0ca30c"/>
+<text x="961" y="36" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#c3c2b7">Scaleway TEM</text>
+<rect x="1080" y="20" width="136" height="24" rx="6" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="1148" y="36" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#c3c2b7" text-anchor="middle">acme.example.com</text>
+<rect x="208" y="88" width="1008" height="44" rx="8" fill="#d03b3b" fill-opacity="0.12" stroke="#d03b3b" stroke-opacity="0.3"/>
+<circle cx="234" cy="110" r="8" fill="#d03b3b"/>
+<text x="234" y="114" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle">!</text>
+<text x="254" y="106" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600">Nextcloud has not delivered since 14:20 today</text>
+<text x="254" y="121" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#c3c2b7">550 5.7.1 SPF check failed for cloud.example.com — the record authorises a different sender</text>
+<text x="1196" y="114" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#3987e5" font-weight="600" text-anchor="end">Review →</text>
+<rect x="208" y="148" width="243" height="92" rx="10" fill="#1a1a19" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="224" y="174" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#898781">Sent</text>
+<text x="224" y="208" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="27" fill="#ffffff" font-weight="600">4,222</text>
+<text x="224" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#898781">+6.1% vs prior 14 days</text>
+<rect x="463" y="148" width="243" height="92" rx="10" fill="#1a1a19" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="479" y="174" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#898781">Delivered</text>
+<text x="479" y="208" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="27" fill="#ffffff" font-weight="600">94.7%</text>
+<text x="479" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#d03b3b">▼ 4.9 pts</text>
+<rect x="718" y="148" width="243" height="92" rx="10" fill="#1a1a19" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="734" y="174" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#898781">Bounced</text>
+<text x="734" y="208" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="27" fill="#ffffff" font-weight="600">4.7%</text>
+<text x="734" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#d03b3b">▲ 4.4 pts</text>
+<rect x="973" y="148" width="243" height="92" rx="10" fill="#1a1a19" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="989" y="174" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#898781">Complaints</text>
+<text x="989" y="208" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="27" fill="#ffffff" font-weight="600">0.07%</text>
+<text x="989" y="226" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#898781">▲ 0.01 pts</text>
+<rect x="208" y="264" width="648" height="216" rx="10" fill="#1a1a19" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="228" y="289" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600">Volume by outcome</text>
+<rect x="688" y="281" width="9" height="9" rx="2" fill="#3987e5"/>
+<text x="702" y="289" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">Delivered</text>
+<rect x="772" y="281" width="9" height="9" rx="2" fill="#d95926"/>
+<text x="786" y="289" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">Failed</text>
+<line x1="256" y1="436" x2="836" y2="436" stroke="#383835" stroke-width="1"/>
+<text x="248" y="439.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9.5" fill="#898781" text-anchor="end">0</text>
+<line x1="256" y1="370" x2="836" y2="370" stroke="#2c2c2a" stroke-width="1"/>
+<text x="248" y="373.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9.5" fill="#898781" text-anchor="end">200</text>
+<line x1="256" y1="304" x2="836" y2="304" stroke="#2c2c2a" stroke-width="1"/>
+<text x="248" y="307.5" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9.5" fill="#898781" text-anchor="end">400</text>
+<rect x="265.71" y="338.32" width="22" height="97.68" fill="#3987e5"/>
+<path d="M265.71,336.32 L265.71,334.84 Q265.71,333.35 267.2,333.35 L286.23,333.35 Q287.71,333.35 287.71,334.84 L287.71,336.32 Z" fill="#d95926"/>
+<rect x="307.14" y="333.04" width="22" height="102.96" fill="#3987e5"/>
+<path d="M307.14,331.04 L307.14,329.72 Q307.14,328.4 308.46,328.4 L327.82,328.4 Q329.14,328.4 329.14,329.72 L329.14,331.04 Z" fill="#d95926"/>
+<rect x="348.57" y="335.35" width="22" height="100.65" fill="#3987e5"/>
+<path d="M348.57,333.35 L348.57,331.54 Q348.57,329.72 350.39,329.72 L368.76,329.72 Q370.57,329.72 370.57,331.54 L370.57,333.35 Z" fill="#d95926"/>
+<rect x="390" y="326.77" width="22" height="109.23" fill="#3987e5"/>
+<path d="M390,324.77 L390,323.61 Q390,322.46 391.16,322.46 L410.85,322.46 Q412,322.46 412,323.61 L412,324.77 Z" fill="#d95926"/>
+<rect x="431.43" y="331.06" width="22" height="104.94" fill="#3987e5"/>
+<path d="M431.43,329.06 L431.43,327.41 Q431.43,325.76 433.08,325.76 L451.78,325.76 Q453.43,325.76 453.43,327.41 L453.43,329.06 Z" fill="#d95926"/>
+<rect x="472.86" y="373.96" width="22" height="62.04" fill="#3987e5"/>
+<path d="M472.86,371.96 L472.86,371.14 Q472.86,370.31 473.68,370.31 L494.03,370.31 Q494.86,370.31 494.86,371.14 L494.86,371.96 Z" fill="#d95926"/>
+<rect x="514.29" y="377.92" width="22" height="58.08" fill="#3987e5"/>
+<path d="M514.29,375.92 L514.29,374.93 Q514.29,373.94 515.28,373.94 L535.3,373.94 Q536.29,373.94 536.29,374.93 L536.29,375.92 Z" fill="#d95926"/>
+<rect x="555.71" y="329.74" width="22" height="106.26" fill="#3987e5"/>
+<path d="M555.71,327.74 L555.71,326.26 Q555.71,324.77 557.2,324.77 L576.23,324.77 Q577.71,324.77 577.71,326.26 L577.71,327.74 Z" fill="#d95926"/>
+<rect x="597.14" y="323.8" width="22" height="112.2" fill="#3987e5"/>
+<path d="M597.14,321.8 L597.14,320.48 Q597.14,319.16 598.46,319.16 L617.82,319.16 Q619.14,319.16 619.14,320.48 L619.14,321.8 Z" fill="#d95926"/>
+<rect x="638.57" y="331.72" width="22" height="104.28" fill="#3987e5"/>
+<path d="M638.57,329.72 L638.57,327.74 Q638.57,325.76 640.55,325.76 L658.59,325.76 Q660.57,325.76 660.57,327.74 L660.57,329.72 Z" fill="#d95926"/>
+<rect x="680" y="320.17" width="22" height="115.83" fill="#3987e5"/>
+<path d="M680,318.17 L680,317.02 Q680,315.86 681.16,315.86 L700.85,315.86 Q702,315.86 702,317.02 L702,318.17 Z" fill="#d95926"/>
+<rect x="721.43" y="325.12" width="22" height="110.88" fill="#3987e5"/>
+<path d="M721.43,323.12 L721.43,321.31 Q721.43,319.49 723.24,319.49 L741.61,319.49 Q743.43,319.49 743.43,321.31 L743.43,323.12 Z" fill="#d95926"/>
+<rect x="762.86" y="372.64" width="22" height="63.36" fill="#3987e5"/>
+<path d="M762.86,370.64 L762.86,369.98 Q762.86,369.32 763.52,369.32 L784.2,369.32 Q784.86,369.32 784.86,369.98 L784.86,370.64 Z" fill="#d95926"/>
+<rect x="804.29" y="365.38" width="22" height="70.62" fill="#3987e5"/>
+<path d="M804.29,363.38 L804.29,328.44 Q804.29,324.44 808.29,324.44 L822.29,324.44 Q826.29,324.44 826.29,328.44 L826.29,363.38 Z" fill="#d95926"/>
+<text x="836" y="317.44" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10" fill="#c3c2b7" font-weight="600" text-anchor="end">118 failed</text>
+<text x="276.7142857142857" y="456" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9.5" fill="#898781" text-anchor="middle">Mon 7</text>
+<text x="401" y="456" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9.5" fill="#898781" text-anchor="middle">Thu 10</text>
+<text x="525.2857142857142" y="456" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9.5" fill="#898781" text-anchor="middle">Sun 13</text>
+<text x="649.5714285714286" y="456" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9.5" fill="#898781" text-anchor="middle">Wed 16</text>
+<text x="773.8571428571428" y="456" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9.5" fill="#898781" text-anchor="middle">Sat 19</text>
+<rect x="880" y="264" width="336" height="216" rx="10" fill="#1a1a19" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="900" y="289" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600">Domains</text>
+<text x="1196" y="289" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#898781" text-anchor="end">3</text>
+<text x="900" y="314" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#ffffff">cloud.example.com</text>
+<rect x="900" y="322" width="54" height="20" rx="5" fill="#0ca30c" fill-opacity="0.14"/>
+<text x="909" y="336" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#0ca30c" font-weight="700">✓</text>
+<text x="921" y="336" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">SPF</text>
+<rect x="962" y="322" width="62" height="20" rx="5" fill="#d03b3b" fill-opacity="0.14"/>
+<text x="971" y="336" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#d03b3b" font-weight="700">✕</text>
+<text x="983" y="336" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">DKIM</text>
+<rect x="1032" y="322" width="74" height="20" rx="5" fill="#fab219" fill-opacity="0.14"/>
+<text x="1041" y="336" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#fab219" font-weight="700">!</text>
+<text x="1053" y="336" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">DMARC</text>
+<line x1="900" y1="350" x2="1196" y2="350" stroke="#2c2c2a" stroke-width="1"/>
+<text x="900" y="366" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#ffffff">vault.example.com</text>
+<rect x="900" y="374" width="54" height="20" rx="5" fill="#0ca30c" fill-opacity="0.14"/>
+<text x="909" y="388" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#0ca30c" font-weight="700">✓</text>
+<text x="921" y="388" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">SPF</text>
+<rect x="962" y="374" width="62" height="20" rx="5" fill="#0ca30c" fill-opacity="0.14"/>
+<text x="971" y="388" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#0ca30c" font-weight="700">✓</text>
+<text x="983" y="388" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">DKIM</text>
+<rect x="1032" y="374" width="74" height="20" rx="5" fill="#fab219" fill-opacity="0.14"/>
+<text x="1041" y="388" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#fab219" font-weight="700">!</text>
+<text x="1053" y="388" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">DMARC</text>
+<line x1="900" y1="402" x2="1196" y2="402" stroke="#2c2c2a" stroke-width="1"/>
+<text x="900" y="418" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#ffffff">git.example.com</text>
+<rect x="900" y="426" width="54" height="20" rx="5" fill="#0ca30c" fill-opacity="0.14"/>
+<text x="909" y="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#0ca30c" font-weight="700">✓</text>
+<text x="921" y="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">SPF</text>
+<rect x="962" y="426" width="62" height="20" rx="5" fill="#0ca30c" fill-opacity="0.14"/>
+<text x="971" y="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#0ca30c" font-weight="700">✓</text>
+<text x="983" y="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">DKIM</text>
+<rect x="1032" y="426" width="74" height="20" rx="5" fill="#0ca30c" fill-opacity="0.14"/>
+<text x="1041" y="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#0ca30c" font-weight="700">✓</text>
+<text x="1053" y="440" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10.5" fill="#c3c2b7">DMARC</text>
+<text x="900" y="468" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="10" fill="#898781">DMARC missing shows amber: it never blocks a send.</text>
+<rect x="208" y="496" width="1008" height="204" rx="10" fill="#1a1a19" stroke="#ffffff" stroke-opacity="0.1"/>
+<text x="228" y="522" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600">Applications</text>
+<text x="316" y="522" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11" fill="#898781">which of your installed apps has stopped sending</text>
+<text x="228" y="550" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9" fill="#898781" letter-spacing="0.6">APP</text>
+<text x="344" y="550" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9" fill="#898781" letter-spacing="0.6">DOMAIN</text>
+<text x="600" y="550" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9" fill="#898781" text-anchor="end" letter-spacing="0.6">SENT</text>
+<text x="700" y="550" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9" fill="#898781" text-anchor="end" letter-spacing="0.6">DELIVERED</text>
+<text x="736" y="550" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9" fill="#898781" letter-spacing="0.6">LAST ERROR</text>
+<text x="1090" y="550" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="9" fill="#898781" letter-spacing="0.6">STATUS</text>
+<line x1="228" y1="560" x2="1196" y2="560" stroke="#2c2c2a" stroke-width="1"/>
+<text x="228" y="586" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600">Nextcloud</text>
+<text x="344" y="586" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7">cloud.example.com</text>
+<text x="600" y="586" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7" text-anchor="end">2,104</text>
+<text x="700" y="586" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">89.8%</text>
+<text x="736" y="586" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#c3c2b7">550 5.7.1 SPF check failed</text>
+<circle cx="1094" cy="582" r="4" fill="#d03b3b"/>
+<text x="1105" y="586" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7">Degraded</text>
+<line x1="228" y1="598" x2="1196" y2="598" stroke="#2c2c2a" stroke-width="1"/>
+<text x="228" y="618" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600">Vaultwarden</text>
+<text x="344" y="618" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7">vault.example.com</text>
+<text x="600" y="618" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7" text-anchor="end">1,286</text>
+<text x="700" y="618" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">99.6%</text>
+<text x="736" y="618" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#898781">—</text>
+<circle cx="1094" cy="614" r="4" fill="#0ca30c"/>
+<text x="1105" y="618" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7">Delivering</text>
+<line x1="228" y1="630" x2="1196" y2="630" stroke="#2c2c2a" stroke-width="1"/>
+<text x="228" y="650" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600">Gitea</text>
+<text x="344" y="650" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7">git.example.com</text>
+<text x="600" y="650" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7" text-anchor="end">832</text>
+<text x="700" y="650" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">99.3%</text>
+<text x="736" y="650" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#898781">—</text>
+<circle cx="1094" cy="646" r="4" fill="#0ca30c"/>
+<text x="1105" y="650" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7">Delivering</text>
+<line x1="228" y1="662" x2="1196" y2="662" stroke="#2c2c2a" stroke-width="1"/>
+<text x="228" y="682" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" fill="#ffffff" font-weight="600">Grafana</text>
+<text x="344" y="682" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7">metrics.example.com</text>
+<text x="600" y="682" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7" text-anchor="end">0</text>
+<text x="700" y="682" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#898781" font-weight="600" text-anchor="end">—</text>
+<text x="736" y="682" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#898781">never sent a message</text>
+<circle cx="1094" cy="678" r="4" fill="#fab219"/>
+<text x="1105" y="682" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="11.5" fill="#c3c2b7">Silent</text>
+</svg>
