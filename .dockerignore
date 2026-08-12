@@ -1,0 +1,20 @@
+# The build copies the whole tree after installing, so anything left here is
+# both a slower build and a chance of a host artifact leaking into the image.
+node_modules
+**/node_modules
+dist
+**/dist
+.angular
+**/.angular
+*.tgz
+data
+*.sqlite
+*.sqlite-*
+.git
+.github
+internal-docs
+assets
+docs
+*.md
+!README.md
+.DS_Store

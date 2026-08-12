@@ -1,0 +1,24 @@
+{
+  "name": "@flui-cloud/mail-api",
+  "version": "0.0.1",
+  "private": true,
+  "description": "The flui-mail control plane as a self-contained service: the console contract over @flui-cloud/mail, SQLite for state, and the web console served from the same process.",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.5.0" },
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsc -p tsconfig.build.json && node dist/index.js",
+    "test": "jest --passWithNoTests"
+  },
+  "dependencies": {
+    "@flui-cloud/mail": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}
