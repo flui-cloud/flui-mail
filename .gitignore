@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+.angular/
+out-tsc/
 *.tsbuildinfo
 .DS_Store
 .env
@@ -8,3 +10,6 @@ coverage/
 !.env.example
 internal-docs/
 CLAUDE.md
+
+# Local bridge tarball — flui-core consumes this until the package is published.
+*.tgz

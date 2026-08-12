@@ -1,0 +1,31 @@
+{
+  "name": "@flui-cloud/mail-ui",
+  "version": "0.0.1",
+  "description": "The flui-mail control plane as a framework-agnostic Web Component (<flui-mail-console>). Self-contained bundle — embeddable in any host without recompiling.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Dawit (https://github.com/flui-cloud)",
+  "homepage": "https://github.com/flui-cloud/flui-mail",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flui-cloud/flui-mail.git",
+    "directory": "packages/ui-element"
+  },
+  "bugs": { "url": "https://github.com/flui-cloud/flui-mail/issues" },
+  "engines": { "node": ">=20" },
+  "keywords": ["email", "deliverability", "dashboard", "web-component", "custom-element"],
+  "main": "dist/main.js",
+  "module": "dist/main.js",
+  "style": "dist/styles.css",
+  "exports": {
+    ".": "./dist/main.js",
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "sideEffects": true,
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepublishOnly": "node scripts/build.mjs"
+  }
+}

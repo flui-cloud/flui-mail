@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>flui-mail console</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html, body { margin: 0; height: 100%; }
+      body { font-family: system-ui, sans-serif; }
+      #theme {
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        z-index: 10;
+        padding: 7px 13px;
+        border-radius: 8px;
+        border: 1px solid #8887;
+        background: Canvas;
+        color: CanvasText;
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Served by the standalone service from its own origin, so the console
+         reads the contract next door and authenticates with the session cookie
+         it gets from the unlock form. A host with its own API omits base-url
+         and feeds the element instead. -->
+    <flui-mail-console base-url="/api/v1/mail"></flui-mail-console>
+    <button id="theme" type="button">Toggle theme</button>
+
+    <script>
+      /* The host owns the theme, not the element — this is the host doing its job. */
+      document.getElementById('theme').addEventListener('click', () => {
+        const el = document.querySelector('flui-mail-console');
+        const dark = el.getAttribute('theme') === 'dark';
+        el.setAttribute('theme', dark ? 'light' : 'dark');
+      });
+    </script>
+  </body>
+</html>
