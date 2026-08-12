@@ -17,7 +17,6 @@
 </p>
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
-  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen.svg">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6.svg">
 </p>
 
@@ -63,9 +62,9 @@ itself — nothing here decides which providers are allowed to exist.
 
 And if your provider speaks SMTP, which all of them do, there is nothing to write
 at all: the generic driver already covers it. The protocol sits behind a seam, so
-you hand it a client and `@flui-cloud/mail` keeps its zero dependencies.
+you hand it the client you have already configured rather than adopting ours.
 
-Two API drivers ship in the box alongside that generic relay. Neither is
+Three API drivers ship in the box alongside that generic relay. None is
 privileged: they are defaults, not the architecture.
 
 📖 **[Choosing a provider](docs/providers.md)** — what ships in the box, and what
@@ -122,9 +121,8 @@ server.
 packages/core   @flui-cloud/mail — drivers, deliverability, suppressions, seams
 ```
 
-`@flui-cloud/mail` has no dependencies. Anything that needs a Node runtime lives
-behind the `@flui-cloud/mail/node` entry point, so the package index stays
-importable from a browser bundle.
+Anything that needs a Node runtime lives behind the `@flui-cloud/mail/node` entry
+point, so the package index stays importable from a browser bundle.
 
 ## Development
 

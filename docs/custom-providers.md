@@ -12,10 +12,10 @@ There are two ways in, and the first one usually means writing no driver at all.
 
 Which is all of them. `SmtpDriver` is already the driver; you supply the client.
 
-The protocol sits behind the `SmtpTransport` seam because `@flui-cloud/mail` has
-zero dependencies and keeps them — it is consumed by a CLI on someone's laptop, by
-a multi-tenant platform, and (for its types) by a browser component, and a socket
-library would exclude the third.
+The protocol sits behind the `SmtpTransport` seam because `@flui-cloud/mail` is
+consumed by a CLI on someone's laptop, by a multi-tenant platform, and (for its
+types) by a browser component — and a socket library in the package index would
+exclude the third. It also lets you keep the client you have already configured.
 
 ```ts
 import nodemailer from 'nodemailer';
@@ -73,23 +73,43 @@ actually resolves. Both come from your relay's setup page — verbatim:
 
 Declare neither and the driver demands nothing rather than guessing — and
 `isDeliverable()` will then refuse to call the domain proven, which is the honest
-answer when nothing was ever checked.
+answer when nothing was ever checked. Declaring only one is fine: a provider that
+authenticates on DKIM alone is proven by DKIM alone.
+
+### The third argument, if the relay may carry a mailing list
+
+`new SmtpDriver(transport, authentication, { bulk: true })`. It defaults to
+`false`, and not because relays are usually forbidden — because *this code*
+cannot tell. The same adapter reaches a provider that welcomes newsletters and
+one whose terms forbid them, so the answer belongs to whoever configured the
+relay. Guessing `true` would be answering a question nobody asked, and the reply
+arrives as a suspension that stops the password resets too.
 
 ---
 
 ## 2. A provider with its own HTTP API
 
-Implement `MailDriver` — three members:
+Implement `MailDriver` — five members:
 
 ```ts
 interface MailDriver {
   readonly id: MailProviderId;
+  readonly capabilities: MailCapabilities;     // { transactional, bulk }
+  readonly observability: MailObservability;   // what you can ever find out
   send(req: SendRequest): Promise<SendResult>;
   ensureDomain(domain: string): Promise<DomainStatus>;
 }
 ```
 
 `MailProviderId` is an open union, so your driver names itself.
+
+`capabilities` is where you state whether the provider's **terms** allow
+one-to-many mail — a mailing list, a newsletter, an announcement. Read them
+before answering: several providers sell only transactional sending and mean it,
+and the line they draw is not about whether the message sells something but
+about whether it was triggered by one person's action. `send` refuses a request
+whose `scope` the capabilities do not cover, which turns a suspended account
+weeks later into an error on the first call.
 
 The helpers that keep behaviour consistent across drivers are exported:
 `assertSendable` rejects an empty message before spending a request on it, and
@@ -101,16 +121,24 @@ explains it.
 ```ts
 import {
   assertSendable, raiseHttp,
-  type MailDriver, type SendRequest, type DomainStatus,
+  type MailDriver, type MailObservability,
+  type SendRequest, type DomainStatus,
 } from '@flui-cloud/mail';
 
 export class YourProviderDriver implements MailDriver {
   readonly id = 'your-provider';
+  readonly capabilities = { transactional: true, bulk: false };
+
+  readonly observability: MailObservability = {
+    channel: 'none',
+    reports: ['sent'],
+    limitation: 'Nothing is reported once the send call has returned.',
+  };
 
   constructor(private readonly token: string, private readonly http = fetch) {}
 
   async send(req: SendRequest) {
-    assertSendable(req, this.id);
+    assertSendable(req, this.id, this.capabilities);
     const res = await this.http('https://api.your-provider.net/v1/send', {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },

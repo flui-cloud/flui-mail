@@ -6,7 +6,7 @@
 npm install @flui-cloud/mail
 ```
 
-Zero dependencies · TypeScript, strict · Apache-2.0
+TypeScript, strict · Apache-2.0
 
 ---
 
@@ -67,9 +67,15 @@ a seam you implement.
 
 ## Built in
 
-Two API drivers ship in the box alongside the generic SMTP relay. Neither is
+Three API drivers ship in the box alongside the generic SMTP relay. None is
 privileged: they are defaults, not the architecture, and swapping one out is a
 constructor argument rather than a migration.
+
+Each also **declares what it can find out** after a message leaves — see
+`MailObservability`. It is required rather than optional for the same reason
+`MailCapabilities` is: a console that computes a delivery rate over a provider
+which never reports deliveries shows 0% forever, and condemns a healthy relay on
+the absence of evidence.
 
 ## Metadata only
 

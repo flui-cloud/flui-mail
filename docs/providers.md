@@ -12,19 +12,57 @@ endorsed here, and none is required.
 
 ## What ships in the box
 
-Two API drivers, chosen because they fit a self-hosted budget — both charge by
-volume with no monthly fee, so a month where you send nothing costs nothing.
+Three API drivers, chosen because they fit a self-hosted budget.
 
-| driver | provider | data residency |
-| --- | --- | --- |
-| `ScalewayTemDriver` | Scaleway Transactional Email | `fr-par` by default, set via `region` |
-| `ZeptoMailDriver` | Zoho ZeptoMail | the API host **is** the region — see below |
+| driver | provider | may carry bulk | data residency |
+| --- | --- | --- | --- |
+| `ScalewayTemDriver` | Scaleway Transactional Email | no | `fr-par` by default, set via `region` |
+| `ZeptoMailDriver` | Zoho ZeptoMail | no | the API host **is** the region — see below |
+| `BrevoDriver` | Brevo | **yes** | France (OVH FR/DE) |
 
 Free allowances and per-message prices change, so they are deliberately not
 reproduced here. Read them from the provider's own pricing page.
 
-Neither driver is privileged. Swapping one for the other, or for the SMTP relay,
-is a constructor argument rather than a migration.
+No driver is privileged. Swapping one for another, or for the SMTP relay, is a
+constructor argument rather than a migration.
+
+### What each one can tell you afterwards
+
+They differ far more here than in what they can send, and every driver states it
+in `observability` rather than leaving a console to infer it from counts:
+
+| driver | outcomes arrive | confirms delivery | reports complaints |
+| --- | --- | --- | --- |
+| `ScalewayTemDriver` | polling `GET /emails` | yes | yes (spam flag) |
+| `BrevoDriver` | webhook, created over the API | yes | yes |
+| `ZeptoMailDriver` | webhook, configured in Zoho's console | **no** | yes (feedback loop) |
+| `SmtpDriver` | nothing after handover | **no** | **no** |
+
+The two `no`s are not gaps to be closed later. "Delivered" is known only to
+whoever spoke to the receiving server, and complaints arrive through feedback
+loops enrolled per sending IP — with a shared relay, the relay is the enrolled
+party, which is exactly why provider APIs can report them and a relay cannot.
+
+### Brevo
+
+The best-instrumented of the three, for reasons that are properties rather than
+preferences: the DKIM selector is **declared** in `dns_records` rather than
+guessed, webhooks are **created over the API** so connecting never means pasting
+a URL into a console, and it is the only one whose terms permit a mailing list.
+
+Two things it does not send, both handled in the driver rather than worked
+around by a caller:
+
+- **No sender address in webhook payloads.** The driver puts the envelope sender
+  in `X-Mailin-custom`, the one field Brevo echoes back, because
+  `DeliveryEvent.from` is the axis a control plane groups by.
+- **No SMTP codes.** Permanence comes from the event name instead and travels in
+  `DeliveryEvent.permanent`, so the suppression rules act on the provider's own
+  verdict rather than on a number nobody sent.
+
+Brevo also publishes **no webhook signature scheme** — the options it documents
+are an IP allowlist, credentials in the URL, or a token it hands back. Mint a
+secret, pass it to `ensureWebhook`, and compare it on arrival.
 
 ### Scaleway Transactional Email
 
@@ -62,7 +100,8 @@ rather than reporting a verification it cannot perform.
 
 If your provider speaks SMTP — and all of them do — `SmtpDriver` already covers
 it. You supply the client, because the protocol sits behind the `SmtpTransport`
-seam and that is what keeps the package at zero dependencies.
+seam — which keeps the package index loadable in a browser and lets you keep the
+SMTP client you have already configured.
 
 What you must supply alongside it is `SmtpRelayAuthentication`: the SPF include
 and the DKIM selector, **verbatim from your relay's setup page**. A relay
