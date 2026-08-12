@@ -177,4 +177,46 @@ describe('failures', () => {
     await expect(driver.send({ ...MESSAGE, to: [] })).rejects.toBeInstanceOf(MailRejectedError);
     expect(calls).toHaveLength(0);
   });
+
+  it('refuses bulk on a provider whose terms forbid it, before it is ever sent', async () => {
+    // Both built-in API providers are transactional-only by contract. Accepting
+    // the send would work, right up until the suspension that also stops the
+    // password resets.
+    const zepto = stubFetch(200, {});
+    const scaleway = stubFetch(200, { emails: [{ message_id: 'm1' }] });
+    const bulk: SendRequest = { ...MESSAGE, scope: 'bulk' };
+
+    for (const [driver, stub] of [
+      [new ZeptoMailDriver({ provider: 'zeptomail', token: 't', region: HOST }, zepto.fetch), zepto],
+      [
+        new ScalewayTemDriver({ provider: 'scaleway-tem', token: 't', projectId: 'p' }, scaleway.fetch),
+        scaleway,
+      ],
+    ] as const) {
+      expect(driver.capabilities.bulk).toBe(false);
+      await expect(driver.send(bulk)).rejects.toThrow(/does not carry bulk mail/);
+      expect(stub.calls).toHaveLength(0);
+    }
+  });
+});
+
+describe('readiness over the wire', () => {
+  const creds: ProviderCredentials = { provider: 'scaleway-tem', token: 't', projectId: 'proj' };
+
+  it('reports a refusal instead of throwing it', async () => {
+    // The most useful answer this call has to give is "your key is not
+    // authorised for Transactional Email". An exception would turn that into a
+    // stack trace at the top of an onboarding screen.
+    const { fetch } = stubFetch(403, { message: 'insufficient permissions' });
+    const readiness = await new ScalewayTemDriver(creds, fetch).readiness('example.com');
+    expect(readiness.ready).toBe(false);
+    expect(readiness.steps[0]).toMatchObject({ id: 'credential', reason: 'permission_denied' });
+  });
+
+  it('scopes the question to the project, which is most of "no domains"', async () => {
+    const { fetch, calls } = stubFetch(200, { domains: [] });
+    const readiness = await new ScalewayTemDriver(creds, fetch).readiness('example.com');
+    expect(calls[0]?.url).toContain('project_id=proj');
+    expect(readiness.steps.map((s) => s.id)).toEqual(['credential', 'domain']);
+  });
 });

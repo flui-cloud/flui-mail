@@ -1,4 +1,10 @@
-import { findSpf, hasSpfInclude, mergeSpfInclude, spfLookupCount } from './spf';
+import {
+  findSpf,
+  hasSpfInclude,
+  mergeSpfInclude,
+  removeSpfInclude,
+  spfLookupCount,
+} from './spf';
 
 describe('finding the SPF record', () => {
   it('picks the SPF record out of unrelated TXT values', () => {
@@ -76,5 +82,44 @@ describe('the ten-lookup limit', () => {
   it('sees a record that has gone over the limit', () => {
     const includes = Array.from({ length: 11 }, (_, i) => `include:s${i}.example`).join(' ');
     expect(spfLookupCount(`v=spf1 ${includes} ~all`)).toBeGreaterThan(10);
+  });
+});
+
+describe('removeSpfInclude', () => {
+  it('takes out only our term and leaves the rest of the record standing', () => {
+    // The record was very likely not ours: we added a term to what the domain
+    // already published. Deleting it would deauthorise every other sender.
+    const existing = 'v=spf1 include:spf.migadu.com include:_spf.tem.scaleway.com -all';
+
+    expect(removeSpfInclude(existing, '_spf.tem.scaleway.com')).toBe(
+      'v=spf1 include:spf.migadu.com -all',
+    );
+  });
+
+  it('reports nothing to do rather than rewriting a record it did not change', () => {
+    expect(removeSpfInclude('v=spf1 include:spf.migadu.com -all', '_spf.tem.scaleway.com')).toBeNull();
+    expect(removeSpfInclude(null, '_spf.tem.scaleway.com')).toBeNull();
+    expect(removeSpfInclude('   ', '_spf.tem.scaleway.com')).toBeNull();
+  });
+
+  it('matches the term however it was cased', () => {
+    expect(removeSpfInclude('v=spf1 INCLUDE:_SPF.TEM.SCALEWAY.COM ~all', '_spf.tem.scaleway.com')).toBe(
+      'v=spf1 ~all',
+    );
+  });
+
+  it('keeps a record that our term emptied, rather than deleting it', () => {
+    // Whether an SPF saying "nobody sends for this domain" should exist is the
+    // operator's call, not a side effect of removing a provider.
+    expect(removeSpfInclude('v=spf1 include:_spf.tem.scaleway.com -all', '_spf.tem.scaleway.com')).toBe(
+      'v=spf1 -all',
+    );
+  });
+
+  it('undoes exactly what the merge did', () => {
+    const before = 'v=spf1 include:spf.migadu.com -all';
+    const merged = mergeSpfInclude(before, '_spf.tem.scaleway.com');
+
+    expect(removeSpfInclude(merged, '_spf.tem.scaleway.com')).toBe(before);
   });
 });

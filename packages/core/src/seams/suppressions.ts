@@ -1,4 +1,4 @@
-import { SuppressionEntry } from '../types';
+import { SendScope, SuppressionEntry } from '../types';
 
 /**
  * Where the do-not-send list lives.
@@ -13,8 +13,14 @@ import { SuppressionEntry } from '../types';
  * that recording the same bounce twice leaves one entry rather than two.
  */
 export interface SuppressionStore {
-  /** Of these addresses, the ones that must not be written to, and why. */
-  suppressed(addresses: readonly string[]): Promise<SuppressionEntry[]>;
+  /**
+   * Of these addresses, the ones that must not be written to for this scope,
+   * and why. `scope` is part of the question rather than a filter applied
+   * afterwards: the hosted implementation answers it in the `WHERE` clause, and
+   * an implementation that ignored it would hold back a password reset from
+   * someone who had only left a mailing list.
+   */
+  suppressed(addresses: readonly string[], scope?: SendScope): Promise<SuppressionEntry[]>;
   list(): Promise<SuppressionEntry[]>;
   add(entries: readonly SuppressionEntry[]): Promise<void>;
   /**

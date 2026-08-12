@@ -116,6 +116,18 @@ describe('the overall verdict', () => {
     expect(isDeliverable(verifyRecords([DMARC], published([[DMARC.name, DMARC.value]])))).toBe(false);
   });
 
+  it('accepts DKIM alone, because some providers never ask for SPF', () => {
+    // Brevo's domain configuration returns a verification TXT, a DKIM key and a
+    // DMARC suggestion — no SPF record. Demanding one anyway would report a
+    // correctly authenticated domain as broken for good.
+    const checks = verifyRecords([DKIM, DMARC], published([[DKIM.name, DKIM.value]]));
+    expect(isDeliverable(checks)).toBe(true);
+  });
+
+  it('still fails when the only authenticating record asked for is missing', () => {
+    expect(isDeliverable(verifyRecords([DKIM], published([])))).toBe(false);
+  });
+
   it('ignores a record published under the wrong type', () => {
     const observed = published([[DKIM.name, DKIM.value, 'CNAME']]);
     expect(verifyRecords([DKIM], observed)[0]?.verdict).toBe('missing');

@@ -1,4 +1,12 @@
-import { DomainStatus, MailProviderId, SendRequest, SendResult } from '../types';
+import {
+  DomainStatus,
+  MailCapabilities,
+  MailObservability,
+  MailProviderId,
+  MailReadiness,
+  SendRequest,
+  SendResult,
+} from '../types';
 import { MailAuthError, MailError, MailRejectedError } from '../errors';
 
 /**
@@ -14,6 +22,18 @@ export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 export interface MailDriver {
   readonly id: MailProviderId;
 
+  /**
+   * What this driver may carry. Required, because the interesting answer is
+   * `bulk: false` and a driver that omitted it would be read as permissive.
+   */
+  readonly capabilities: MailCapabilities;
+
+  /**
+   * What this driver can ever learn about a message once it is gone. Required
+   * for the same reason `capabilities` is — see `MailObservability`.
+   */
+  readonly observability: MailObservability;
+
   send(req: SendRequest): Promise<SendResult>;
 
   /**
@@ -22,15 +42,48 @@ export interface MailDriver {
    * verification" loop makes repeatedly.
    */
   ensureDomain(domain: string): Promise<DomainStatus>;
+
+  /**
+   * What still stands between this credential and a sent message.
+   *
+   * Optional because it is a courtesy, not a contract: a driver that omits it
+   * simply offers no structured onboarding, and the host falls back to trying
+   * the operation and reading the error. Contrast `capabilities`, which is
+   * required — there, silence would be read as permission.
+   */
+  readiness?(domain?: string): Promise<MailReadiness>;
 }
 
-/** Reject an empty send before spending a network round trip on it. */
-export function assertSendable(req: SendRequest, provider: MailProviderId): void {
+/**
+ * Reject a send that cannot succeed before spending a network round trip on it
+ * — and, for scope, before spending an account on it.
+ *
+ * `capabilities` is a required argument rather than an optional guard: the
+ * check it performs is the one whose absence is invisible. An empty message
+ * comes back as an error from the provider anyway; bulk sent through a
+ * transactional-only provider is accepted, delivered, and answered weeks later
+ * with a suspension that stops the password resets too.
+ */
+export function assertSendable(
+  req: SendRequest,
+  provider: MailProviderId,
+  capabilities: MailCapabilities,
+): void {
   if (!req.to.length) {
     throw new MailRejectedError('No recipients.', provider);
   }
   if (!req.text && !req.html) {
     throw new MailRejectedError('A message needs a text or html body.', provider);
+  }
+  const scope = req.scope ?? 'transactional';
+  const allowed = scope === 'bulk' ? capabilities.bulk : capabilities.transactional;
+  if (!allowed) {
+    throw new MailRejectedError(
+      `${provider} does not carry ${scope} mail. Send it through a provider whose terms ` +
+        `allow it, from a separate sending domain — sharing one with transactional mail is ` +
+        `how a problem with the list takes the password resets down with it.`,
+      provider,
+    );
   }
 }
 
@@ -43,8 +96,10 @@ export function assertSendable(req: SendRequest, provider: MailProviderId): void
 export async function raiseHttp(
   res: Response,
   provider: MailProviderId,
+  /** The body, when the caller has already consumed it — a stream reads once. */
+  read?: string,
 ): Promise<never> {
-  const body = await res.text().catch(() => '');
+  const body = read ?? (await res.text().catch(() => ''));
   const detail = body.trim().slice(0, 500) || res.statusText || `HTTP ${res.status}`;
   if (res.status === 401 || res.status === 403) {
     throw new MailAuthError(detail, provider, res.status);

@@ -1,4 +1,4 @@
-import { ObservedRecord, RequiredRecord } from '../types';
+import { DnsRecordKind, ObservedRecord, RequiredRecord } from '../types';
 
 /**
  * Writing into a zone the operator controls.
@@ -16,6 +16,24 @@ export interface DnsWriter {
   /** Idempotent: called repeatedly while waiting for a domain to verify. */
   upsert(record: RequiredRecord): Promise<void>;
   canWrite(domain: string): Promise<boolean>;
+  /**
+   * Undo what `upsert` published, for a domain being handed back.
+   *
+   * Optional, and deliberately not the mirror image of `upsert`: some of those
+   * records were merged into ones the domain already had, and some may have
+   * existed before we arrived. An implementation is expected to remove only
+   * what is unambiguously its own and to report the rest as left in place —
+   * quietly deleting an MX or a DMARC that predates us is a larger outage than
+   * the one being undone.
+   */
+  retract?(records: readonly RequiredRecord[]): Promise<DnsRetraction>;
+}
+
+export interface DnsRetraction {
+  /** Names removed or edited back, for the operator to see. */
+  removed: string[];
+  /** What was left alone, and why — never an empty explanation. */
+  kept: Array<{ name: string; kind: DnsRecordKind; reason: string }>;
 }
 
 export const DNS_WRITER = Symbol('DNS_WRITER');

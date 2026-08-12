@@ -1,4 +1,12 @@
-import { DomainStatus, RequiredRecord, SendRequest, SendResult } from '../types';
+import {
+  DeliveryEvent,
+  DomainStatus,
+  MailCapabilities,
+  MailObservability,
+  RequiredRecord,
+  SendRequest,
+  SendResult,
+} from '../types';
 import { MailAuthError, MailError, MailRejectedError } from '../errors';
 import { SmtpDelivery, SmtpMessage, SmtpTransport } from '../seams/smtp';
 import { MailDriver, assertSendable } from './driver';
@@ -30,18 +38,53 @@ export interface SmtpRelayAuthentication {
  * already understands.
  *
  * The protocol itself is behind `SmtpTransport`, so this class stays a
- * translation from `SendRequest` and core keeps its zero dependencies.
+ * translation from `SendRequest` and the package index stays free of anything a
+ * browser bundle cannot load.
  */
 export class SmtpDriver implements MailDriver {
   readonly id = PROVIDER;
+  readonly capabilities: MailCapabilities;
+
+  /**
+   * A relay tells you one thing and never speaks again.
+   *
+   * At `RCPT TO` it accepts or refuses each address to your face, and that is
+   * the whole conversation. Whether the message then reached anyone is known
+   * only to the relay, which has no way to tell you; a failure discovered
+   * afterwards comes back as a *message* addressed to the return path, which
+   * this package has no mailbox to read.
+   *
+   * So `bounced` is declared as partial rather than absent, and the difference
+   * is the honest one: some dead addresses announce themselves immediately and
+   * do reach the do-not-send list, and the rest never will. Claiming either
+   * "we see bounces" or "we see none" would be wrong in a way that costs an
+   * operator either a false sense of hygiene or a feature they actually have.
+   */
+  readonly observability: MailObservability = {
+    channel: 'none',
+    reports: ['sent', 'deferred', 'bounced'],
+    partial: ['deferred', 'bounced'],
+    limitation:
+      'A relay reports only the addresses it refuses at handover. Delivery is never ' +
+      'confirmed, and failures discovered later arrive as bounce messages at the return ' +
+      'address, which Flui does not read.',
+  };
 
   constructor(
     private readonly transport: SmtpTransport,
     private readonly authentication: SmtpRelayAuthentication = {},
-  ) {}
+    capabilities: Partial<MailCapabilities> = {},
+  ) {
+    // Whether this relay may carry bulk is a property of the relay, not of the
+    // protocol — the same code reaches a provider that welcomes newsletters and
+    // one whose terms forbid them. So it is the operator's to declare, and the
+    // default is the direction whose failure is visible: refusing bulk asks a
+    // question, allowing it by default answers one nobody was asked.
+    this.capabilities = { transactional: true, bulk: false, ...capabilities };
+  }
 
   async send(req: SendRequest): Promise<SendResult> {
-    assertSendable(req, PROVIDER);
+    assertSendable(req, PROVIDER, this.capabilities);
     const message: SmtpMessage = {
       from: req.from,
       to: req.to,
@@ -64,7 +107,8 @@ export class SmtpDriver implements MailDriver {
     return {
       provider: PROVIDER,
       messageId: delivery.messageId,
-      accepted: delivery.accepted,
+      accepted: delivery.accepted.length,
+      events: submissionEvents(delivery, req),
     };
   }
 
@@ -104,6 +148,46 @@ export class SmtpDriver implements MailDriver {
     ];
     return { domain, verified: true, records };
   }
+}
+
+/**
+ * Turn the relay's answer into events, because for this driver there will be
+ * no second answer.
+ *
+ * Two judgements are encoded here. A refusal with a 4xx code is `deferred`,
+ * not `bounced`: 4xx is "not now", and treating it as permanent would suppress
+ * someone whose mailbox was merely full. A refusal with **no** code stays
+ * `bounced` but carries no code onward, which is what keeps it out of the
+ * do-not-send list — `classifyFailure` calls an unexplained failure unknown,
+ * and suppressing on unknown is how a working address is lost for good.
+ *
+ * No message id means no events: the store keys on it, and inventing one would
+ * make every send look like a distinct message that can never be updated.
+ */
+function submissionEvents(delivery: SmtpDelivery, req: SendRequest): DeliveryEvent[] {
+  if (!delivery.messageId) return [];
+  const at = new Date().toISOString();
+  const common = {
+    provider: PROVIDER,
+    messageId: delivery.messageId,
+    from: req.from.email,
+    subject: req.subject,
+    at,
+  };
+  return [
+    ...delivery.accepted.map((recipient) => ({ ...common, kind: 'sent' as const, recipient })),
+    ...(delivery.rejected ?? []).map((verdict) => ({
+      ...common,
+      kind: transient(verdict.code) ? ('deferred' as const) : ('bounced' as const),
+      recipient: verdict.recipient,
+      ...(verdict.code === undefined ? {} : { code: verdict.code }),
+      ...(verdict.reason === undefined ? {} : { reason: verdict.reason }),
+    })),
+  ];
+}
+
+function transient(code: number | undefined): boolean {
+  return code !== undefined && code >= 400 && code < 500;
 }
 
 /**

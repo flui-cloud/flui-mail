@@ -111,6 +111,18 @@ describe('what the event carries', () => {
     expect(event?.at).toBe('2026-07-25T10:01:00Z');
   });
 
+  it('carries the sender through, which is how an outcome finds its application', async () => {
+    const { fetch } = stubFetch([{ emails: [email({ mail_from: 'noreply@cloud.example.com' })] }]);
+    const event = (await new ScalewayEventSource(CREDS, fetch).poll())[0];
+    expect(event?.from).toBe('noreply@cloud.example.com');
+  });
+
+  it('leaves the sender unset rather than inventing one', async () => {
+    const { fetch } = stubFetch([{ emails: [email()] }]);
+    const event = (await new ScalewayEventSource(CREDS, fetch).poll())[0];
+    expect(event?.from).toBeUndefined();
+  });
+
   it('still says something when the message never reached a server', async () => {
     // `code: 0` is Scaleway's own marker for "never dialled", so there is no
     // SMTP reply to quote and the flag is all there is.

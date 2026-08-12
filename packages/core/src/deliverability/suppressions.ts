@@ -1,4 +1,10 @@
-import { DeliveryEvent, MailAddress, SuppressionEntry, SuppressionReason } from '../types';
+import {
+  DeliveryEvent,
+  MailAddress,
+  SendScope,
+  SuppressionEntry,
+  SuppressionReason,
+} from '../types';
 
 /**
  * Not sending, as a deliverability discipline.
@@ -20,8 +26,20 @@ export const TRANSIENT_FLAGS = ['soft_bounce', 'greylisted', 'mailbox_full'] as 
 
 export type FailureClass = 'permanent' | 'transient' | 'unknown';
 
-/** Highest wins when the same address arrives twice. */
-const SEVERITY: Record<SuppressionReason, number> = { complaint: 3, bounce: 2, manual: 1 };
+/**
+ * Highest wins when the same address arrives twice.
+ *
+ * `unsubscribe` sits below `bounce` on purpose: an address that unsubscribed
+ * and later hard-bounced is a dead mailbox, and the wider entry has to be the
+ * one that survives the fold. The reverse order would leave a bulk-only
+ * suppression standing over an address nothing can reach.
+ */
+const SEVERITY: Record<SuppressionReason, number> = {
+  complaint: 4,
+  bounce: 3,
+  unsubscribe: 2,
+  manual: 1,
+};
 
 /**
  * Case is folded and surrounding space dropped.
@@ -43,8 +61,16 @@ export function normaliseAddress(address: string): string {
  * designed to look like a failure the first time. Only when no code reached us
  * at all do the provider's own flags decide, which happens when the message was
  * blocked before anything was dialled.
+ *
+ * A provider that states permanence outright outranks all of it. Brevo and
+ * ZeptoMail both distinguish a hard bounce from a soft one and neither passes
+ * on a code, so their verdict is the only evidence there is — and it is better
+ * evidence than a guess at prose, because they read the reply we never saw.
  */
-export function classifyFailure(event: Pick<DeliveryEvent, 'code' | 'reason'>): FailureClass {
+export function classifyFailure(
+  event: Pick<DeliveryEvent, 'code' | 'reason' | 'permanent'>,
+): FailureClass {
+  if (event.permanent !== undefined) return event.permanent ? 'permanent' : 'transient';
   if (event.code !== undefined && event.code >= 400 && event.code < 600) {
     return event.code >= 500 ? 'permanent' : 'transient';
   }
@@ -69,6 +95,13 @@ export function classifyFailure(event: Pick<DeliveryEvent, 'code' | 'reason'>): 
  * stops receiving mail with no error anywhere and nobody notices, which is the
  * precise failure this whole system exists to make visible. Erring the other
  * way costs one wasted retry.
+ *
+ * The scope is where the three part company. A permanent bounce and a complaint
+ * are verdicts about the address — the mailbox is gone, or the person does not
+ * want to hear from this sender — and reach everything. An unsubscribe is a
+ * verdict about a *list*: the mailbox works and the person is still waiting for
+ * the password reset they just asked for, so it stops the newsletter and
+ * nothing else.
  */
 export function suppressionFrom(event: DeliveryEvent): SuppressionEntry | null {
   const base = {
@@ -77,9 +110,10 @@ export function suppressionFrom(event: DeliveryEvent): SuppressionEntry | null {
     source: event.provider,
     ...(event.reason ? { detail: event.reason } : {}),
   };
-  if (event.kind === 'complained') return { ...base, reason: 'complaint' };
+  if (event.kind === 'complained') return { ...base, reason: 'complaint', scope: 'all' };
+  if (event.kind === 'unsubscribed') return { ...base, reason: 'unsubscribe', scope: 'bulk' };
   if (event.kind === 'bounced' && classifyFailure(event) === 'permanent') {
-    return { ...base, reason: 'bounce' };
+    return { ...base, reason: 'bounce', scope: 'all' };
   }
   return null;
 }
@@ -108,9 +142,30 @@ export function mergeSuppressions(
   return [...byAddress.values()];
 }
 
-export function isSuppressed(entries: readonly SuppressionEntry[], address: string): boolean {
+/**
+ * Does this entry stop *this* send?
+ *
+ * A `bulk` entry is invisible to transactional mail. That asymmetry is the
+ * whole point of the scope: the person who unsubscribed from the newsletter
+ * must still be able to reset their password.
+ */
+export function appliesTo(entry: SuppressionEntry, scope: SendScope): boolean {
+  return entry.scope === 'all' || scope === 'bulk';
+}
+
+/**
+ * Defaults to `transactional` — the narrower question, and the one a caller who
+ * has not thought about scope is asking.
+ */
+export function isSuppressed(
+  entries: readonly SuppressionEntry[],
+  address: string,
+  scope: SendScope = 'transactional',
+): boolean {
   const wanted = normaliseAddress(address);
-  return entries.some((entry) => normaliseAddress(entry.address) === wanted);
+  return entries.some(
+    (entry) => normaliseAddress(entry.address) === wanted && appliesTo(entry, scope),
+  );
 }
 
 /**
@@ -121,8 +176,13 @@ export function isSuppressed(entries: readonly SuppressionEntry[], address: stri
 export function screenRecipients(
   to: readonly MailAddress[],
   entries: readonly SuppressionEntry[],
+  scope: SendScope = 'transactional',
 ): { deliverable: MailAddress[]; suppressed: SuppressionEntry[] } {
-  const held = new Map(entries.map((entry) => [normaliseAddress(entry.address), entry]));
+  const held = new Map(
+    entries
+      .filter((entry) => appliesTo(entry, scope))
+      .map((entry) => [normaliseAddress(entry.address), entry]),
+  );
   const deliverable: MailAddress[] = [];
   const suppressed: SuppressionEntry[] = [];
   for (const address of to) {

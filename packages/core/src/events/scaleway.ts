@@ -138,6 +138,7 @@ function toEvent(email: ScalewayEmail): DeliveryEvent | null {
     messageId,
     recipient,
     at,
+    ...(email.mail_from ? { from: email.mail_from } : {}),
     ...(email.subject ? { subject: email.subject } : {}),
     ...(reason ? { reason } : {}),
     ...(attempt?.code ? { code: attempt.code } : {}),

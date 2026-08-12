@@ -48,6 +48,29 @@ export function mergeSpfInclude(existing: string | null, include: string): strin
   return [...parts.slice(0, allAt), term, ...parts.slice(allAt)].join(' ');
 }
 
+/**
+ * Take one `include:` term back out, and nothing else.
+ *
+ * The exact inverse of the merge, and it has to be: the record being edited was
+ * very likely not ours to begin with — we added a term to whatever the domain
+ * already published. Deleting the record on the way out would deauthorise every
+ * other sender the domain has, which is a far larger outage than the one being
+ * undone, and it would happen quietly.
+ *
+ * Returns null when there is nothing to edit. When removing our term empties
+ * the record of everything but `all`, the record is still returned rather than
+ * deleted: whether an SPF saying "nobody sends for this domain" should exist is
+ * the operator's call, and `-all` on a domain with no senders is a defensible
+ * thing to keep.
+ */
+export function removeSpfInclude(existing: string | null, include: string): string | null {
+  if (!existing?.trim()) return null;
+  const term = `include:${include}`.toLowerCase();
+  const parts = existing.trim().split(/\s+/);
+  const kept = parts.filter((p) => p.toLowerCase() !== term);
+  return kept.length === parts.length ? null : kept.join(' ');
+}
+
 export function hasSpfInclude(record: string | null, include: string): boolean {
   if (!record) return false;
   const term = `include:${include}`.toLowerCase();

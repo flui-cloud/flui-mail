@@ -1,6 +1,6 @@
 {
   "name": "@flui-cloud/mail",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Framework-free transactional email core: provider drivers, deliverability records and the seams that let a laptop and a hosted platform share them.",
   "license": "Apache-2.0",
   "author": "Dawit (https://github.com/flui-cloud)",
@@ -13,25 +13,25 @@
   "bugs": { "url": "https://github.com/flui-cloud/flui-mail/issues" },
   "engines": { "node": ">=20" },
   "keywords": ["email", "transactional", "smtp", "spf", "dkim", "dmarc", "deliverability"],
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./node": "./src/node/index.ts"
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./node": { "types": "./dist/node/index.d.ts", "default": "./dist/node/index.js" }
+  },
+  "typesVersions": {
+    "*": { "node": ["./dist/node/index.d.ts"] }
   },
   "files": ["dist", "LICENSE"],
   "publishConfig": {
-    "access": "public",
-    "main": "dist/index.js",
-    "types": "dist/index.d.ts",
-    "exports": {
-      ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-      "./node": { "types": "./dist/node/index.d.ts", "default": "./dist/node/index.js" }
-    }
+    "access": "public"
   },
+  "_note_entrypoints": "main/types point at dist even inside the workspace, deliberately: a workspace consumer that resolved TypeScript sources would behave differently from every consumer of the published package, and the difference only shows up at runtime in whichever app runs on plain Node. Build core before running an app.",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests",
+    "prepack": "pnpm build",
     "prepublishOnly": "pnpm build"
   }
 }

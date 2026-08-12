@@ -22,7 +22,15 @@ import { findSpf, hasSpfInclude } from './spf';
  *   not something to overwrite.
  * - **mx / verification** — exact value, and for MX the priority too.
  */
-export type RecordVerdict = 'ok' | 'missing' | 'mismatch';
+/**
+ * `pending` is only ever reported *by a provider* about its own re-read, never
+ * produced by a DNS check here — a resolver can say a record is absent or
+ * wrong, never that someone has yet to look at it. It exists because the other
+ * three all overstate that case: a record published and simply not re-read yet
+ * would come back `missing`, which reads as "add this record" and sends the
+ * operator to edit a zone that was already correct.
+ */
+export type RecordVerdict = 'ok' | 'missing' | 'mismatch' | 'pending';
 
 export interface RecordCheck {
   record: RequiredRecord;
@@ -41,22 +49,30 @@ export function verifyRecords(
 
 /**
  * SPF and DKIM are what make mail authenticate; DMARC only asks receivers to
- * report on them. So a domain with both of the first two is deliverable even
- * while DMARC is still missing — and saying otherwise would block a setup that
- * works.
+ * report on them. So a domain is deliverable while DMARC is still missing —
+ * saying otherwise would block a setup that works.
  *
- * Both must be *present* as well as satisfied. Without that, a provider that
- * states no requirements at all — a plain relay, or one that verifies domains
- * in its own console — would produce an empty list of checks that passes
- * vacuously, and the answer to "is this domain proven?" would come back yes
- * having proven nothing.
+ * What is required is that *at least one* authenticating record was asked for
+ * and every one that was asked for is satisfied. Not both of them, and the
+ * distinction is not pedantry: providers disagree about which they need.
+ * Scaleway states an SPF include and a DKIM key; Brevo's domain configuration
+ * returns a verification TXT, a DKIM key and a DMARC suggestion and **no SPF
+ * record at all**. Demanding SPF as well would report a correctly authenticated
+ * Brevo domain as broken, permanently, with nothing on screen explaining why —
+ * and the obvious "fix" is to invent an SPF requirement the provider never
+ * made.
+ *
+ * The `at least one` clause is what still closes the hole this rule was written
+ * for. A provider that demands nothing — a plain relay, or one that verifies
+ * domains in its own console — produces an empty list of checks, and `every`
+ * waves an empty list through: the answer to "is this domain proven?" would
+ * come back yes having proven nothing.
  */
 export function isDeliverable(checks: readonly RecordCheck[]): boolean {
-  const authenticating = checks.filter((c) => c.record.purpose === 'spf' || c.record.purpose === 'dkim');
-  const purposes = new Set(authenticating.map((c) => c.record.purpose));
-  return (
-    purposes.has('spf') && purposes.has('dkim') && authenticating.every((c) => c.verdict === 'ok')
+  const authenticating = checks.filter(
+    (c) => c.record.purpose === 'spf' || c.record.purpose === 'dkim',
   );
+  return authenticating.length > 0 && authenticating.every((c) => c.verdict === 'ok');
 }
 
 export function outstanding(checks: readonly RecordCheck[]): RecordCheck[] {
