@@ -56,6 +56,7 @@ async function handle(
   try {
     await route(req, res, url, path, service);
   } catch (error) {
+    if (error instanceof BodyTooLarge) return refuseBody(req, res, error);
     if (error instanceof NotConfiguredError) return send(res, 503, { message: error.message });
     // The provider's own words reach the operator: a refusal explained is a
     // refusal someone can act on, and this layer is not the one to summarise it.
@@ -140,15 +141,46 @@ async function startSession(
   res: ServerResponse,
   config: ApiConfig,
 ): Promise<void> {
-  const body = (await readBody(req).catch(() => ({}))) as { token?: string };
+  let body: { token?: string };
+  try {
+    body = (await readBody(req)) as { token?: string };
+  } catch (error) {
+    if (error instanceof BodyTooLarge) return refuseBody(req, res, error);
+    body = {};
+  }
+
   if (!config.token || !matches(body.token ?? '', config.token)) {
     return send(res, 401, { message: 'That token is not the one this service was started with.' });
   }
+
+  const attributes = ['HttpOnly', 'SameSite=Strict', 'Path=/', 'Max-Age=604800'];
+  if (isSecureRequest(req)) attributes.push('Secure');
+
   res.setHeader(
     'set-cookie',
-    `${SESSION_COOKIE}=${encodeURIComponent(config.token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800`,
+    `${SESSION_COOKIE}=${encodeURIComponent(config.token)}; ${attributes.join('; ')}`,
   );
   send(res, 200, { ok: true });
+}
+
+/**
+ * Whether this request reached us over TLS, including through a proxy.
+ *
+ * It decides the `Secure` attribute, and the cookie it guards carries the
+ * service token itself — so a browser that later touches the plain-HTTP origin
+ * would hand the credential to anyone reading the wire. Set unconditionally it
+ * would be worse than useless: a `Secure` cookie is simply dropped over HTTP,
+ * which locks an operator out of a deliberately local, TLS-free deployment.
+ *
+ * `x-forwarded-proto` is the proxy's word for it, and this service is meant to
+ * run behind one. That header is only trustworthy from a proxy that sets it —
+ * which is the deployment this file describes, and the reason it is not read
+ * for anything that grants access.
+ */
+function isSecureRequest(req: IncomingMessage): boolean {
+  const forwarded = (req.headers['x-forwarded-proto'] ?? '').toString().split(',')[0]?.trim();
+  if (forwarded) return forwarded.toLowerCase() === 'https';
+  return 'encrypted' in req.socket;
 }
 
 function cookie(req: IncomingMessage, name: string): string {
@@ -187,9 +219,49 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.end(payload);
 }
 
+/**
+ * The largest body this service will hold in memory.
+ *
+ * A cap rather than a default: `/api/v1/session` is answered *before* the
+ * credential is checked — it is where the credential is presented — so an
+ * unbounded read there is memory a stranger can spend. Every legitimate body
+ * here is a token or a short send request, orders of magnitude below this.
+ */
+const MAX_BODY_BYTES = 256 * 1024;
+
+class BodyTooLarge extends Error {
+  constructor() {
+    super(`Request body exceeds ${MAX_BODY_BYTES} bytes.`);
+  }
+}
+
+/**
+ * Answer a request whose body was refused, then hang up.
+ *
+ * The rest of the body is still arriving and will never be read, so the
+ * connection cannot be reused — `Connection: close` says so, and the socket is
+ * dropped only once the response has actually gone out.
+ */
+function refuseBody(req: IncomingMessage, res: ServerResponse, error: BodyTooLarge): void {
+  res.setHeader('connection', 'close');
+  res.on('finish', () => req.destroy());
+  send(res, 413, { message: error.message });
+}
+
 async function readBody(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk as Buffer);
+  let size = 0;
+  for await (const chunk of req) {
+    size += (chunk as Buffer).length;
+    // Refused while reading, not after: the point is never to hold it at all.
+    // Paused rather than destroyed — tearing the socket down here would race
+    // the 413 and leave the caller with a reset connection and no reason.
+    if (size > MAX_BODY_BYTES) {
+      req.pause();
+      throw new BodyTooLarge();
+    }
+    chunks.push(chunk as Buffer);
+  }
   const raw = Buffer.concat(chunks).toString('utf8');
   return raw ? JSON.parse(raw) : {};
 }
